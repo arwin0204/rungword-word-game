@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rungword — the anagram ladder game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<noscript><p style="text-align:center;font-weight:bold">Rungword needs JavaScript to play.</p></noscript>
+<main id="game">
+  <p id="fatal-error" role="alert"></p>
+
+  <!-- ============ START / HOW TO PLAY ============ -->
+  <section id="screen-start" class="screen">
+    <h1 class="title">RUNG<span class="title-accent">WORD</span></h1>
+    <p class="tagline">The anagram ladder game. Every word keeps the last one — plus one new letter.</p>
+
+    <div class="howto">
+      <h2>How to play</h2>
+      <ol>
+        <li><strong>Climb 7 rungs.</strong> You start with a 2-letter word, for example <b>AT</b>. Each rung, type a real word that uses <b>every letter</b> of the word before it, <b>plus exactly one new letter</b>, in any order.</li>
+        <li><strong>Example climb:</strong> AT → ANT → ANTI → SAINT → STRAIN → STRAINS → RATINESS → STRAINERS. Reach the 7th rung and you win.</li>
+        <li><strong>The twist:</strong> you never drop a letter — the word only grows. A wrong branch can dead-end, so watch the “words that grow from here” count, take a <b>hint</b> (−10 pts) when you are stuck, or <b>step back</b> a rung (−1 life) to try another branch.</li>
+        <li><strong>Lives &amp; clock:</strong> 3 lives. A word that is not in the dictionary, or breaks the ladder rule, costs a life. Each rung gives you 45 seconds — running out costs a life too.</li>
+        <li><strong>Score:</strong> each word pays its length × 10, plus a bonus for a rare new letter (Q, Z, J, X pay most) and +25 for every correct word in a row.</li>
+      </ol>
+      <h2>Controls</h2>
+      <p>Keyboard: type letters, <kbd>Backspace</kbd> to erase, <kbd>Enter</kbd> to climb. Mouse: tap the letter buttons below, or the Climb button.</p>
+    </div>
+
+    <p class="seed-label">Pick your starting word:</p>
+    <div class="seed-row">
+      <button type="button" class="seed" data-seed="AT">AT</button>
+      <button type="button" class="seed" data-seed="IN">IN</button>
+      <button type="button" class="seed" data-seed="OR">OR</button>
+      <button type="button" class="seed" data-seed="AN">AN</button>
+    </div>
+    <p id="start-best" class="best"></p>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="screen-play" class="screen" hidden>
+    <header class="hud">
+      <div class="hud-item"><span class="hud-label">Score</span><span id="hud-score">0</span></div>
+      <div class="hud-item"><span class="hud-label">Rung</span><span id="hud-rung">1 / 7</span></div>
+      <div class="hud-item"><span class="hud-label">Lives</span><span id="hud-lives">♥♥♥</span></div>
+      <div class="hud-item"><span class="hud-label">Time</span><span id="hud-time">45s</span></div>
+    </header>
+    <div class="timer-track"><div id="timer-bar" class="timer-fill"></div></div>
+
+    <div id="ladder-trail" class="ladder-trail" aria-label="Words climbed so far"></div>
+
+    <p class="section-label">Grow this word — use every letter, add one new one:</p>
+    <div id="letter-bank" class="letter-bank" aria-label="Letters to reuse"></div>
+
+    <p class="section-label">Your word:</p>
+    <div id="typed-row" class="typed-row" aria-label="Word you are typing"></div>
+
+    <p id="feedback" class="feedback" aria-live="polite"></p>
+    <p id="hint-line" class="hint-line" aria-live="polite"></p>
+
+    <div class="alphabet" aria-label="Letter buttons">
+      <button type="button" data-letter="A">A</button><button type="button" data-letter="B">B</button><button type="button" data-letter="C">C</button><button type="button" data-letter="D">D</button><button type="button" data-letter="E">E</button><button type="button" data-letter="F">F</button><button type="button" data-letter="G">G</button><button type="button" data-letter="H">H</button><button type="button" data-letter="I">I</button><button type="button" data-letter="J">J</button><button type="button" data-letter="K">K</button><button type="button" data-letter="L">L</button><button type="button" data-letter="M">M</button><button type="button" data-letter="N">N</button><button type="button" data-letter="O">O</button><button type="button" data-letter="P">P</button><button type="button" data-letter="Q">Q</button><button type="button" data-letter="R">R</button><button type="button" data-letter="S">S</button><button type="button" data-letter="T">T</button><button type="button" data-letter="U">U</button><button type="button" data-letter="V">V</button><button type="button" data-letter="W">W</button><button type="button" data-letter="X">X</button><button type="button" data-letter="Y">Y</button><button type="button" data-letter="Z">Z</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="action primary" data-action="enter">Climb ⏎</button>
+      <button type="button" class="action" data-action="erase">⌫ Erase</button>
+      <button type="button" class="action" data-action="hint">💡 Hint (−10)</button>
+      <button type="button" class="action" data-action="back">↩ Step back (−1 ♥)</button>
+    </div>
+    <p class="next-count"><span id="hud-next-count"></span> words grow from here.</p>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen" hidden>
+    <h1 id="end-title" class="end-title">You climbed the whole ladder!</h1>
+    <p class="end-score-label">Final score</p>
+    <p id="end-score" class="end-score">0 points</p>
+    <p id="end-best" class="best"></p>
+    <div id="end-ladder" class="ladder-trail end-ladder"></div>
+    <p id="end-note" class="end-note"></p>
+    <div class="actions">
+      <button type="button" class="action primary" id="play-again">Play again</button>
+      <button type="button" class="action" id="back-to-start">How to play</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
